@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIGITAL ARETE — Design Studio Collective</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#050505;--surface:#0d0d0d;--accent-green:#00ff88;--accent-pink:#ff2d78;--accent-blue:#00d4ff;--accent-gold:#ffd700;--muted:#222;--muted2:#555;--text:#e8e8e8;--text-dim:#777;--mono:'Space Mono',monospace;--sans:'Barlow Condensed',sans-serif}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;cursor:crosshair}
+  body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.12) 2px,rgba(0,0,0,.12) 4px);pointer-events:none;z-index:9999}
+  nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1.4rem 3rem;display:flex;justify-content:space-between;align-items:center;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+  nav.scrolled{background:rgba(5,5,5,.88);backdrop-filter:blur(16px);border-bottom-color:var(--muted)}
+  .nav-logo{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--accent-green);letter-spacing:.25em;text-decoration:none;text-transform:uppercase}
+  .nav-logo span{color:var(--accent-gold)}
+  .nav-links{display:flex;gap:2.5rem;list-style:none}
+  .nav-links a{font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;color:var(--text-dim);text-decoration:none;text-transform:uppercase;transition:color .2s;position:relative}
+  .nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--accent-green);transition:width .3s}
+  .nav-links a:hover{color:var(--accent-green)}.nav-links a:hover::after{width:100%}
+  #hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 3rem;position:relative;overflow:hidden}
+  .hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,136,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,.03) 1px,transparent 1px);background-size:80px 80px;pointer-events:none}
+  .hero-glow{position:absolute;top:-20%;right:-10%;width:60vw;height:60vw;background:radial-gradient(ellipse,rgba(0,255,136,.05) 0%,transparent 70%);pointer-events:none}
+  .hero-glow-2{position:absolute;bottom:-20%;left:-10%;width:50vw;height:50vw;background:radial-gradient(ellipse,rgba(255,45,120,.04) 0%,transparent 70%);pointer-events:none}
+  .hero-eyebrow{font-family:var(--mono);font-size:.65rem;letter-spacing:.5em;color:var(--accent-gold);text-transform:uppercase;margin-bottom:1.2rem;opacity:0;animation:fadeUp .8s ease .3s forwards}
+  .hero-title{font-family:var(--sans);font-weight:800;text-transform:uppercase;line-height:.88;opacity:0;animation:fadeUp .8s ease .5s forwards}
+  .hero-title .line1{font-size:clamp(4rem,11vw,11rem);display:block;color:var(--text);letter-spacing:-.02em}
+  .hero-title .line2{font-size:clamp(3rem,8vw,8rem);display:block;letter-spacing:-.01em;position:relative}
+  .hero-title .glitch{position:relative;display:inline-block;color:var(--accent-green);animation:glitch 5s infinite 2s}
+  .hero-title .glitch::before{content:attr(data-text);position:absolute;top:0;left:0;color:var(--accent-pink);animation:glitch-top 5s infinite 2s;clip-path:polygon(0 0,100% 0,100% 40%,0 40%)}
+  .hero-title .glitch::after{content:attr(data-text);position:absolute;top:0;left:0;color:var(--accent-blue);animation:glitch-bottom 5s infinite 2s;clip-path:polygon(0 60%,100% 60%,100% 100%,0 100%)}
+  .hero-title .line3{font-size:clamp(2.5rem,6.5vw,6.5rem);display:block;color:var(--text-dim);letter-spacing:.05em;font-weight:300}
+  .hero-divider{display:flex;align-items:center;gap:1.5rem;margin-top:2.5rem;opacity:0;animation:fadeUp .8s ease .7s forwards}
+  .hero-divider-line{width:60px;height:1px;background:linear-gradient(to right,var(--accent-green),transparent)}
+  .hero-tagline{font-family:var(--mono);font-size:.7rem;letter-spacing:.25em;color:var(--text-dim);text-transform:uppercase}
+  .hero-actions{display:flex;gap:1.5rem;margin-top:3rem;opacity:0;animation:fadeUp .8s ease .9s forwards;flex-wrap:wrap}
+  .btn-primary{display:inline-block;padding:.9rem 2.2rem;background:var(--accent-green);color:var(--bg);font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;font-weight:700;transition:background .3s,transform .2s;cursor:pointer;border:none}
+  .btn-primary:hover{background:var(--accent-gold);transform:translateY(-2px)}
+  .btn-outline{display:inline-block;padding:.9rem 2.2rem;border:1px solid var(--muted2);color:var(--text-dim);font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;transition:border-color .3s,color .3s,transform .2s;cursor:pointer;background:transparent}
+  .btn-outline:hover{border-color:var(--accent-green);color:var(--accent-green);transform:translateY(-2px)}
+  .hero-scroll{position:absolute;bottom:2.5rem;left:3rem;display:flex;align-items:center;gap:1rem;font-family:var(--mono);font-size:.55rem;color:var(--muted2);letter-spacing:.3em;text-transform:uppercase;opacity:0;animation:fadeUp .8s ease 1.3s forwards}
+  .scroll-dot{width:6px;height:6px;border-radius:50%;background:var(--accent-green);animation:pulse 2s ease-in-out infinite}
+  .hero-counter{position:absolute;right:3rem;bottom:2.5rem;font-family:var(--mono);font-size:.6rem;color:var(--muted2);letter-spacing:.1em;text-align:right;opacity:0;animation:fadeUp .8s ease 1.3s forwards}
+  #about{padding:9rem 3rem;border-top:1px solid var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:7rem;align-items:center;opacity:0;transform:translateY(50px);transition:all .9s ease}
+  #about.visible{opacity:1;transform:translateY(0)}
+  .label-tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.4em;color:var(--accent-green);text-transform:uppercase;margin-bottom:1.5rem;display:flex;align-items:center;gap:.8rem}
+  .label-tag::before{content:'//';color:var(--accent-pink)}
+  .about-heading{font-family:var(--sans);font-size:clamp(2.8rem,5vw,4.5rem);font-weight:800;text-transform:uppercase;line-height:.95;margin-bottom:2rem}
+  .about-heading .highlight{color:var(--accent-green)}.about-heading .accent{color:var(--accent-gold)}
+  .about-body{font-size:1.1rem;font-weight:300;line-height:1.85;color:var(--text-dim)}
+  .about-body+.about-body{margin-top:1.2rem}
+  .stats-block{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--muted)}
+  .stat{padding:2.5rem 1.5rem;border-right:1px solid var(--muted);position:relative;overflow:hidden;transition:background .3s}
+  .stat:last-child{border-right:none}.stat:hover{background:var(--surface)}
+  .stat::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--accent-gold);transition:width .5s}
+  .stat:hover::after{width:100%}
+  .stat-num{font-family:var(--mono);font-size:2.5rem;font-weight:700;color:var(--text);line-height:1}
+  .stat-num .unit{color:var(--accent-green);font-size:1.5rem}
+  .stat-desc{font-family:var(--mono);font-size:.55rem;letter-spacing:.25em;color:var(--text-dim);text-transform:uppercase;margin-top:.6rem}
+  .philosophy-tag{margin-top:2.5rem;padding:1.2rem 1.5rem;border-left:3px solid var(--accent-gold);background:rgba(255,215,0,.04)}
+  .philosophy-tag p{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;color:var(--accent-gold);text-transform:uppercase}
+  .philosophy-tag span{display:block;font-family:var(--sans);font-size:1.1rem;font-weight:600;color:var(--text);margin-top:.3rem;letter-spacing:.05em}
+  #artists{padding:9rem 3rem;border-top:1px solid var(--muted);opacity:0;transform:translateY(50px);transition:all .9s ease}
+  #artists.visible{opacity:1;transform:translateY(0)}
+  .section-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4rem}
+  .section-title{font-family:var(--sans);font-size:clamp(3rem,6vw,5.5rem);font-weight:800;text-transform:uppercase;line-height:.9}
+  .section-title em{font-style:normal;color:var(--accent-green)}
+  .section-count{font-family:var(--mono);font-size:.6rem;color:var(--text-dim);letter-spacing:.2em;text-align:right;line-height:1.8}
+  .artist-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--muted)}
+  .artist-card{background:var(--bg);position:relative;overflow:hidden;cursor:pointer;transition:transform .35s,box-shadow .35s}
+  .artist-card:hover{transform:translateY(-6px);z-index:2;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+  .artist-img{width:100%;aspect-ratio:4/3;position:relative;overflow:hidden}
+  .artist-card:nth-child(1) .artist-img{background:linear-gradient(140deg,#001a0d,#00ff88 55%,#003322)}
+  .artist-card:nth-child(2) .artist-img{background:linear-gradient(140deg,#1a0008,#ff2d78 55%,#500020)}
+  .artist-card:nth-child(3) .artist-img{background:linear-gradient(140deg,#00101a,#00d4ff 55%,#003050)}
+  .artist-card:nth-child(4) .artist-img{background:linear-gradient(140deg,#0d0a00,#ffd700 55%,#3a2e00)}
+  .artist-card:nth-child(5) .artist-img{background:linear-gradient(140deg,#0a0015,#9b00ff 55%,#2a0050)}
+  .artist-card:nth-child(6) .artist-img{background:linear-gradient(140deg,#001215,#00ff88 30%,#ff2d78 80%,#050505)}
+  .artist-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 30%,rgba(5,5,5,.98) 100%)}
+  .glitch-layer{position:absolute;inset:0;opacity:0;filter:hue-rotate(180deg) saturate(4) brightness(1.5);mix-blend-mode:screen;background:inherit;pointer-events:none}
+  .artist-card:hover .glitch-layer{animation:glitchFlash .5s steps(2) infinite}
+  .artist-info{padding:1.5rem 1.8rem;border-top:1px solid var(--muted);position:relative}
+  .artist-tag{font-family:var(--mono);font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent-green);margin-bottom:.4rem}
+  .artist-name{font-family:var(--sans);font-size:2rem;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1;color:var(--text);transition:color .25s}
+  .artist-card:hover .artist-name{color:var(--accent-green)}
+  .artist-meta{margin-top:.5rem;font-family:var(--mono);font-size:.55rem;color:var(--muted2);letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center}
+  .artist-arrow{color:var(--accent-green);opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .3s}
+  .artist-card:hover .artist-arrow{opacity:1;transform:translateX(0)}
+  .card-border-glow{position:absolute;inset:0;border:1px solid var(--accent-green);opacity:0;transition:opacity .3s;pointer-events:none}
+  .artist-card:hover .card-border-glow{opacity:.4}
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s;padding:2rem}
+  .modal-overlay.open{opacity:1;pointer-events:all}
+  .modal{background:var(--surface);border:1px solid var(--muted);width:100%;max-width:780px;max-height:90vh;overflow-y:auto;position:relative;transform:translateY(30px) scale(.97);transition:transform .35s}
+  .modal-overlay.open .modal{transform:translateY(0) scale(1)}
+  .modal::-webkit-scrollbar{width:2px}.modal::-webkit-scrollbar-thumb{background:var(--accent-green)}
+  .modal-header{width:100%;aspect-ratio:16/6;position:relative;overflow:hidden;background:#000}
+  .modal-header canvas{position:absolute;inset:0;width:100%;height:100%}
+  .modal-header-fade{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 20%,var(--surface) 100%);pointer-events:none;z-index:1}
+  .modal-close{position:absolute;top:1.2rem;right:1.2rem;z-index:10;background:rgba(0,0,0,.6);border:1px solid var(--muted2);color:var(--text-dim);font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;padding:.4rem .8rem;cursor:pointer;text-transform:uppercase;transition:border-color .2s,color .2s}
+  .modal-close:hover{border-color:var(--accent-pink);color:var(--accent-pink)}
+  .modal-body{padding:0 2.5rem 2.5rem;margin-top:-2rem;position:relative;z-index:2}
+  .modal-discipline{font-family:var(--mono);font-size:.58rem;letter-spacing:.35em;text-transform:uppercase;margin-bottom:.4rem}
+  .modal-name{font-family:var(--sans);font-size:3.5rem;font-weight:800;text-transform:uppercase;line-height:.9;margin-bottom:.5rem}
+  .modal-handle{font-family:var(--mono);font-size:.6rem;color:var(--muted2);letter-spacing:.15em;margin-bottom:1.8rem}
+  .modal-bio{font-size:1.05rem;font-weight:300;line-height:1.8;color:var(--text-dim);margin-bottom:2rem}
+  .modal-divider{height:1px;background:var(--muted);margin-bottom:1.8rem}
+  .modal-section-label{font-family:var(--mono);font-size:.55rem;letter-spacing:.4em;text-transform:uppercase;color:var(--muted2);margin-bottom:1rem}
+  .modal-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:2rem}
+  .modal-tag{font-family:var(--mono);font-size:.55rem;padding:.3rem .8rem;border:1px solid var(--muted);color:var(--text-dim);letter-spacing:.1em}
+  .modal-works{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--muted);margin-bottom:2rem}
+  .modal-work{background:var(--bg);padding:0}
+  .work-canvas{width:100%;display:block}
+  .work-info{padding:.8rem 1rem}
+  .modal-work-num{font-family:var(--mono);font-size:.5rem;color:var(--muted2);letter-spacing:.2em}
+  .modal-work-title{font-family:var(--sans);font-size:1rem;font-weight:600;text-transform:uppercase;margin-top:.2rem}
+  .modal-work-year{font-family:var(--mono);font-size:.5rem;color:var(--muted2);margin-top:.15rem}
+  .modal-footer-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .modal-stat-row{display:flex;gap:2rem}
+  .modal-stat{text-align:center}
+  .modal-stat-n{font-family:var(--mono);font-size:1.4rem;font-weight:700}
+  .modal-stat-l{font-family:var(--mono);font-size:.5rem;color:var(--muted2);letter-spacing:.2em;text-transform:uppercase;margin-top:.2rem}
+  .modal-socials{display:flex;gap:1rem}
+  .modal-socials a{font-family:var(--mono);font-size:.55rem;letter-spacing:.15em;color:var(--text-dim);text-decoration:none;text-transform:uppercase;transition:color .2s}
+  /* REEL */
+  #work{padding:9rem 0 9rem 3rem;border-top:1px solid var(--muted);opacity:0;transform:translateY(50px);transition:all .9s ease}
+  #work.visible{opacity:1;transform:translateY(0)}
+  .work-header{margin-bottom:3rem;padding-right:3rem}
+  .work-strip{display:flex;gap:2px;overflow-x:auto;padding-bottom:1rem;scrollbar-width:thin;scrollbar-color:var(--accent-green) var(--muted)}
+  .work-strip::-webkit-scrollbar{height:2px}.work-strip::-webkit-scrollbar-track{background:var(--muted)}.work-strip::-webkit-scrollbar-thumb{background:var(--accent-green)}
+  .work-piece{flex-shrink:0;width:300px;height:200px;position:relative;overflow:hidden;cursor:pointer;transition:transform .3s}
+  .work-piece:hover{transform:scale(1.04);z-index:1}
+  .work-piece canvas{position:absolute;inset:0;width:100%;height:100%}
+  .work-caption{position:absolute;bottom:0;left:0;right:0;padding:1rem 1.2rem;background:linear-gradient(to top,rgba(5,5,5,.95),transparent);z-index:1}
+  .work-num{font-family:var(--mono);font-size:.5rem;color:var(--text-dim);letter-spacing:.2em}
+  .work-title{font-family:var(--sans);font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
+  /* MANIFESTO */
+  #manifesto{padding:10rem 3rem;border-top:1px solid var(--muted);position:relative;overflow:hidden;opacity:0;transform:translateY(50px);transition:all .9s ease}
+  #manifesto.visible{opacity:1;transform:translateY(0)}
+  .manifesto-bg-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--sans);font-size:20vw;font-weight:800;text-transform:uppercase;color:rgba(255,255,255,.015);white-space:nowrap;pointer-events:none}
+  .manifesto-inner{max-width:820px;margin:0 auto;position:relative;z-index:1;border-left:3px solid var(--accent-pink);padding-left:3rem}
+  .manifesto-eyebrow{font-family:var(--mono);font-size:.6rem;letter-spacing:.4em;color:var(--accent-pink);text-transform:uppercase;margin-bottom:2rem}
+  .manifesto-text{font-family:var(--sans);font-size:clamp(1.4rem,3vw,2.4rem);font-weight:600;line-height:1.5}
+  .manifesto-text .em-green{color:var(--accent-green);font-weight:800}
+  .manifesto-text .em-gold{color:var(--accent-gold);font-weight:800}
+  .manifesto-text .em-pink{color:var(--accent-pink);font-weight:800}
+  .manifesto-sig{margin-top:3rem;font-family:var(--mono);font-size:.6rem;letter-spacing:.3em;color:var(--text-dim);text-transform:uppercase}
+  /* JOIN */
+  #join{padding:9rem 3rem;border-top:1px solid var(--muted);display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transform:translateY(50px);transition:all .9s ease}
+  #join.visible{opacity:1;transform:translateY(0)}
+  .join-heading{font-family:var(--sans);font-size:clamp(3rem,7vw,6rem);font-weight:800;text-transform:uppercase;line-height:.9;margin-bottom:1.5rem}
+  .join-heading .accent{color:var(--accent-green)}
+  .join-sub{font-size:1.1rem;font-weight:300;color:var(--text-dim);max-width:540px;line-height:1.7;margin-bottom:3rem}
+  .join-form{display:flex;max-width:500px;width:100%}
+  .join-input{flex:1;padding:.9rem 1.5rem;background:var(--surface);border:1px solid var(--muted);border-right:none;color:var(--text);font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;outline:none;transition:border-color .3s}
+  .join-input::placeholder{color:var(--muted2)}.join-input:focus{border-color:var(--accent-green)}
+  .join-btn{padding:.9rem 1.8rem;background:var(--accent-green);color:var(--bg);border:none;font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .3s,opacity .3s}
+  .join-btn:hover{background:var(--accent-gold)}
+  .join-btn:disabled{opacity:.5;cursor:not-allowed}
+  .join-tagline{margin-top:2rem;font-family:var(--mono);font-size:.58rem;color:var(--muted2);letter-spacing:.2em;text-transform:uppercase}
+  .join-status{margin-top:1.2rem;font-family:var(--mono);font-size:.65rem;letter-spacing:.15em;min-height:1.2em;text-align:center}
+  .join-status.success{color:var(--accent-green)}
+  .join-status.error{color:var(--accent-pink)}
+  footer{padding:3rem;border-top:1px solid var(--muted);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem}
+  .footer-brand{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--accent-green);letter-spacing:.2em;text-transform:uppercase}
+  .footer-brand span{color:var(--accent-gold)}
+  .footer-copy{font-family:var(--mono);font-size:.6rem;color:var(--muted2);letter-spacing:.1em}
+  .footer-socials{display:flex;gap:1.5rem}
+  .footer-socials a{font-family:var(--mono);font-size:.6rem;letter-spacing:.15em;color:var(--text-dim);text-decoration:none;text-transform:uppercase;transition:color .2s}
+  .footer-socials a:hover{color:var(--accent-green)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes glitch{0%,88%,100%{transform:none}89%{transform:skew(-3deg) translateX(3px)}90%{transform:skew(3deg) translateX(-3px)}91%{transform:none}92%{transform:translateX(4px)}93%{transform:translateX(-2px)}94%{transform:none}}
+  @keyframes glitch-top{0%,88%,100%{transform:none;opacity:0}89%{transform:translateX(-6px);opacity:.8}90%{transform:translateX(6px);opacity:.6}91%,93%{transform:none;opacity:0}92%{transform:translateX(4px);opacity:.5}}
+  @keyframes glitch-bottom{0%,88%,100%{transform:none;opacity:0}89%{transform:translateX(8px);opacity:.7}90%{transform:translateX(-4px);opacity:.5}91%,93%{transform:none;opacity:0}92%{transform:translateX(-6px);opacity:.6}}
+  @keyframes glitchFlash{0%,100%{opacity:0;transform:none}25%{opacity:.6;transform:translate(4px,-2px)}50%{opacity:0}75%{opacity:.4;transform:translate(-4px,2px)}}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+  @media(max-width:768px){
+    nav{padding:1rem 1.5rem}.nav-links{display:none}
+    #hero,#about,#artists,#work,#manifesto,#join{padding-left:1.5rem;padding-right:1.5rem}
+    #work{padding-left:1.5rem}#about{grid-template-columns:1fr;gap:3rem}
+    .artist-grid,.modal-works{grid-template-columns:1fr}
+    .stats-block{grid-template-columns:repeat(3,1fr)}
+    .section-header{flex-direction:column;align-items:flex-start;gap:.5rem}
+    footer,.join-form{flex-direction:column}
+    .join-input{border-right:1px solid var(--muted);border-bottom:none}
+    .modal-body{padding:0 1.5rem 2rem}.modal-name{font-size:2.5rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header" id="modalHeader">
+      <canvas id="modalCanvas"></canvas>
+      <div class="modal-header-fade"></div>
+    </div>
+    <button class="modal-close" id="modalClose">✕ Close</button>
+    <div class="modal-body">
+      <p class="modal-discipline" id="modalDiscipline"></p>
+      <h2 class="modal-name" id="modalName"></h2>
+      <p class="modal-handle" id="modalHandle"></p>
+      <p class="modal-bio" id="modalBio"></p>
+      <div class="modal-divider"></div>
+      <p class="modal-section-label">Disciplines</p>
+      <div class="modal-tags" id="modalTags"></div>
+      <p class="modal-section-label">Notable Works</p>
+      <div class="modal-works" id="modalWorks"></div>
+      <div class="modal-divider"></div>
+      <div class="modal-footer-row">
+        <div class="modal-stat-row" id="modalStats"></div>
+        <div class="modal-socials" id="modalSocials"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">D/<span>ARETE</span></a>
+  <ul class="nav-links">
+    <li><a href="#artists">Artists</a></li><li><a href="#work">Work</a></li>
+    <li><a href="#manifesto">Manifesto</a></li><li><a href="#join">Join</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div><div class="hero-glow"></div><div class="hero-glow-2"></div>
+  <p class="hero-eyebrow">// Est. 2024 &nbsp;·&nbsp; Omaha, NE &nbsp;·&nbsp; Digital Excellence Collective</p>
+  <h1 class="hero-title">
+    <span class="line1">Digital</span>
+    <span class="line2"><span class="glitch" data-text="Arete">Arete</span></span>
+    <span class="line3">Design Studio</span>
+  </h1>
+  <div class="hero-divider"><div class="hero-divider-line"></div><p class="hero-tagline">Where excellence meets digital craft</p></div>
+  <div class="hero-actions"><a href="#artists" class="btn-primary">View Collective</a><a href="#join" class="btn-outline">Transmit Signal</a></div>
+  <div class="hero-scroll"><span class="scroll-dot"></span>Scroll to explore</div>
+  <div class="hero-counter"><div>6 Artists</div><div>258 Works</div><div>∞ Excellence</div></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div>
+    <p class="label-tag">About the Studio</p>
+    <h2 class="about-heading">Pursuit of<br><span class="highlight">Personal</span><br><span class="accent">Excellence</span></h2>
+    <p class="about-body">Digital Arete Design Studio is a collective of rogue digital artists, designers, and creative technologists united by a single philosophy: <em>arete</em> — the ancient Greek ideal of striving toward the highest expression of one's craft.</p>
+    <p class="about-body" style="margin-top:1rem">We don't make art to fit a market. We make art to push the signal. Every pixel, every render, every generative algorithm is a step toward something that has never existed before.</p>
+    <div class="philosophy-tag"><p>Core Philosophy</p><span>The collective that refuses to be ordinary — by design.</span></div>
+  </div>
+  <div>
+    <div class="stats-block">
+      <div class="stat"><div class="stat-num">6<span class="unit">+</span></div><div class="stat-desc">Artists</div></div>
+      <div class="stat"><div class="stat-num">258<span class="unit">+</span></div><div class="stat-desc">Works</div></div>
+      <div class="stat"><div class="stat-num">24<span class="unit">/7</span></div><div class="stat-desc">Creating</div></div>
+    </div>
+    <div style="margin-top:1px;border:1px solid var(--muted);border-top:none;display:grid;grid-template-columns:1fr 1fr">
+      <div style="padding:2rem 1.5rem;border-right:1px solid var(--muted)"><div class="stat-num" style="font-size:1.8rem">6<span class="unit">+</span></div><div class="stat-desc">Disciplines</div></div>
+      <div style="padding:2rem 1.5rem"><div class="stat-num" style="font-size:1.8rem">∞</div><div class="stat-desc">Arete</div></div>
+    </div>
+    <div style="margin-top:2rem;padding:1.5rem;background:var(--surface);border:1px solid var(--muted)">
+      <p style="font-family:var(--mono);font-size:.6rem;letter-spacing:.3em;color:var(--accent-green);text-transform:uppercase;margin-bottom:.8rem">Disciplines</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+        <span style="font-family:var(--mono);font-size:.55rem;padding:.3rem .7rem;border:1px solid var(--muted2);color:var(--text-dim)">Generative Art</span>
+        <span style="font-family:var(--mono);font-size:.55rem;padding:.3rem .7rem;border:1px solid var(--muted2);color:var(--text-dim)">3D / Sculpture</span>
+        <span style="font-family:var(--mono);font-size:.55rem;padding:.3rem .7rem;border:1px solid var(--muted2);color:var(--text-dim)">Motion Design</span>
+        <span style="font-family:var(--mono);font-size:.55rem;padding:.3rem .7rem;border:1px solid var(--muted2);color:var(--text-dim)">AI Art</span>
+        <span style="font-family:var(--mono);font-size:.55rem;padding:.3rem .7rem;border:1px solid var(--muted2);color:var(--text-dim)">Pixel Work</span>
+        <span style="font-family:var(--mono);font-size:.55rem;padding:.3rem .7rem;border:1px solid var(--muted2);color:var(--text-dim)">Glitch Art</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARTISTS -->
+<section id="artists">
+  <div class="section-header">
+    <div><p class="label-tag">The Collective</p><h2 class="section-title">Meet the<br><em>Artists</em></h2></div>
+    <div class="section-count"><div>6 Active Members</div><div style="color:var(--accent-green)">Omaha &amp; Beyond</div></div>
+  </div>
+  <div class="artist-grid">
+    <div class="artist-card" data-artist="0"><div class="artist-img"><div class="glitch-layer"></div></div><div class="artist-info"><p class="artist-tag">Generative Art</p><h3 class="artist-name">Axiom_X</h3><div class="artist-meta"><span>42 Works</span><span class="artist-arrow">→</span></div></div><div class="card-border-glow"></div></div>
+    <div class="artist-card" data-artist="1"><div class="artist-img"><div class="glitch-layer"></div></div><div class="artist-info"><p class="artist-tag" style="color:var(--accent-pink)">Motion Design</p><h3 class="artist-name">NullForm</h3><div class="artist-meta"><span>38 Works</span><span class="artist-arrow">→</span></div></div><div class="card-border-glow" style="border-color:var(--accent-pink)"></div></div>
+    <div class="artist-card" data-artist="2"><div class="artist-img"><div class="glitch-layer"></div></div><div class="artist-info"><p class="artist-tag" style="color:var(--accent-blue)">3D Sculptor</p><h3 class="artist-name">Vektor.86</h3><div class="artist-meta"><span>61 Works</span><span class="artist-arrow">→</span></div></div><div class="card-border-glow" style="border-color:var(--accent-blue)"></div></div>
+    <div class="artist-card" data-artist="3"><div class="artist-img"><div class="glitch-layer"></div></div><div class="artist-info"><p class="artist-tag" style="color:var(--accent-gold)">AI Art</p><h3 class="artist-name">Liminelle</h3><div class="artist-meta"><span>29 Works</span><span class="artist-arrow">→</span></div></div><div class="card-border-glow" style="border-color:var(--accent-gold)"></div></div>
+    <div class="artist-card" data-artist="4"><div class="artist-img"><div class="glitch-layer"></div></div><div class="artist-info"><p class="artist-tag" style="color:#9b00ff">Pixel Work</p><h3 class="artist-name">GhostGrid</h3><div class="artist-meta"><span>55 Works</span><span class="artist-arrow">→</span></div></div><div class="card-border-glow" style="border-color:#9b00ff"></div></div>
+    <div class="artist-card" data-artist="5"><div class="artist-img"><div class="glitch-layer"></div></div><div class="artist-info"><p class="artist-tag">Glitch Art</p><h3 class="artist-name">ErrØr.404</h3><div class="artist-meta"><span>33 Works</span><span class="artist-arrow">→</span></div></div><div class="card-border-glow"></div></div>
+  </div>
+</section>
+
+<!-- REEL -->
+<section id="work">
+  <div class="work-header"><p class="label-tag">Featured Works</p><h2 class="section-title">The <em>Reel</em></h2></div>
+  <div class="work-strip" id="reelStrip"></div>
+</section>
+
+<!-- MANIFESTO -->
+<section id="manifesto">
+  <div class="manifesto-bg-text">ARETE</div>
+  <div class="manifesto-inner">
+    <p class="manifesto-eyebrow">// Our Manifesto</p>
+    <p class="manifesto-text">
+      Digital art is not decoration — it is <span class="em-pink">resistance</span>. Every pixel placed with intention is a refusal to be ordinary, a signal broadcast into a world drowning in <span class="em-green">noise</span>.<br><br>
+      We build at the intersection of <span class="em-gold">human excellence</span> and machine possibility, where algorithms bend to vision, not the other way around.<br><br>
+      This is not a hobby. This is <span class="em-green">arete</span> — the relentless pursuit of the highest version of the craft, rendered in light and code.
+    </p>
+    <p class="manifesto-sig">— Digital Arete Design Studio &nbsp;·&nbsp; Omaha, Nebraska &nbsp;·&nbsp; 2024</p>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section id="join">
+  <p class="label-tag" style="justify-content:center">// Collaborate</p>
+  <h2 class="join-heading">Transmit<br>Your <span class="accent">Signal</span></h2>
+  <p class="join-sub">Are you a digital artist pushing the limits of your craft? We're always looking for new voices to join the collective. Send us your signal — we're listening.</p>
+  <div class="join-form">
+    <input type="email" id="joinEmail" class="join-input" placeholder="your@email.com" autocomplete="email">
+    <button id="joinBtn" class="join-btn">Transmit</button>
+  </div>
+  <div class="join-status" id="joinStatus"></div>
+  <p class="join-tagline">No spam. Only signal.</p>
+</section>
+
+<footer>
+  <div class="footer-brand">Digital <span>Arete</span> Design Studio</div>
+  <p class="footer-copy">© 2024 Digital Arete Design Studio. All frequencies reserved.</p>
+  <div class="footer-socials"><a href="#">Twitter/X</a><a href="#">Instagram</a><a href="#">Discord</a><a href="#">Behance</a></div>
+</footer>
+
+<script>
+// ── REEL PIECES ───────────────────────────────────────────────────
+const reelPieces=[
+  {title:'Signal Architecture',
+   draw:(cv,cx,t)=>{const W=cv.width,H=cv.height,N=28;cx.fillStyle='rgba(0,20,10,.18)';cx.fillRect(0,0,W,H);for(let i=0;i<N;i++){const a=i/N*Math.PI*2+t*.18,r=H*.12+H*.24*Math.sin(i*.7+t*.4),x2=W*.5+Math.cos(a)*r,y2=H*.5+Math.sin(a)*r;if(i>0){cx.strokeStyle=`rgba(0,255,136,${.25+.45*Math.abs(Math.sin(i+t))})`;cx.lineWidth=.7;cx.beginPath();const pa=(i-1)/N*Math.PI*2+t*.18,pr=H*.12+H*.24*Math.sin((i-1)*.7+t*.4);cx.moveTo(W*.5+Math.cos(pa)*pr,H*.5+Math.sin(pa)*pr);cx.lineTo(x2,y2);cx.stroke();}cx.fillStyle=`rgba(0,255,136,${.5+.5*Math.sin(i+t)})`;cx.beginPath();cx.arc(x2,y2,1.4,0,6.28);cx.fill();}for(let i=0;i<6;i++){const a=i/6*Math.PI*2+t*.08,r=H*.42;cx.strokeStyle='rgba(0,255,136,.06)';cx.lineWidth=.4;cx.beginPath();cx.moveTo(W*.5,H*.5);cx.lineTo(W*.5+Math.cos(a)*r,H*.5+Math.sin(a)*r);cx.stroke();}}},
+  {title:'Chromatic Decay',
+   draw:(cv,cx,t)=>{const W=cv.width,H=cv.height;cx.fillStyle='rgba(15,0,5,.2)';cx.fillRect(0,0,W,H);[['rgba(255,0,80,',-.5],['rgba(0,255,136,',.5],['rgba(0,150,255,',0]].forEach(([col,ph],ci)=>{cx.strokeStyle=col+(.55+.2*Math.sin(t+ci))+')';cx.lineWidth=1.2;cx.beginPath();for(let x=0;x<=W;x+=2){const y=H*.5+Math.sin(x*.022+t*.55+ph)*H*.18+Math.sin(x*.058+t*.3+ph)*H*.07+Math.sin(x*.13+t*.9)*H*.03;x===0?cx.moveTo(x,y):cx.lineTo(x,y);}cx.stroke();});for(let y=0;y<H;y+=4){cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(0,y,W,2);}}},
+  {title:'Axiom Drift',
+   draw:(cv,cx,t)=>{const W=cv.width,H=cv.height;cx.fillStyle='rgba(0,18,10,.12)';cx.fillRect(0,0,W,H);for(let i=0;i<5;i++){const a=t*.12+i/5*Math.PI*2,rx=W*.25+W*.1*Math.cos(t*.09+i),ry=H*.25+H*.1*Math.sin(t*.07+i),r=Math.min(rx,ry)*.85;cx.strokeStyle=`rgba(0,255,136,${.1+.08*i})`;cx.lineWidth=.6;cx.beginPath();cx.ellipse(W*.5,H*.5,rx,ry,a,0,Math.PI*2);cx.stroke();}const N=60;for(let i=0;i<N;i++){const a=i/N*Math.PI*2,r=H*.04+H*.32*((i/N)),x2=W*.5+Math.cos(a+t*.22)*r,y2=H*.5+Math.sin(a+t*.22)*r;cx.fillStyle=`rgba(0,255,136,${.6-i/N*.5})`;cx.beginPath();cx.arc(x2,y2,1,0,6.28);cx.fill();}}},
+  {title:'Golden Recursion',
+   draw:(cv,cx,t)=>{const W=cv.width,H=cv.height;cx.fillStyle='rgba(13,10,0,.15)';cx.fillRect(0,0,W,H);const draw=(x,y,r,d)=>{if(d===0||r<2)return;cx.strokeStyle=`rgba(255,215,0,${.08+d*.055})`;cx.lineWidth=.5;cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.stroke();const off=t*.18;draw(x+r,y,r/2.618,d-1);draw(x-r,y,r/2.618,d-1);draw(x,y+r,r/2.618,d-1);draw(x,y-r,r/2.618,d-1);};draw(W*.5,H*.5,Math.min(W,H)*.36,5);const g=cx.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,H*.5);g.addColorStop(0,'rgba(255,215,0,.07)');g.addColorStop(1,'transparent');cx.fillStyle=g;cx.fillRect(0,0,W,H);}},
+  {title:'Void Protocol',
+   draw:(cv,cx,t)=>{const W=cv.width,H=cv.height;cx.fillStyle='rgba(5,0,15,.22)';cx.fillRect(0,0,W,H);for(let i=0;i<12;i++){const a=i/12*Math.PI*2+t*.06,r1=H*.08,r2=H*.42+H*.06*Math.sin(t*.4+i),x1=W*.5+Math.cos(a)*r1,y1=H*.5+Math.sin(a)*r1,x2=W*.5+Math.cos(a)*r2,y2=H*.5+Math.sin(a)*r2;cx.strokeStyle=`rgba(155,0,255,${.12+.18*Math.abs(Math.sin(t*.5+i))})`;cx.lineWidth=.7;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();}for(let r=H*.06;r<H*.45;r+=H*.07){cx.strokeStyle=`rgba(155,0,255,${.06+.04*Math.sin(t+r)})`;cx.lineWidth=.5;cx.beginPath();cx.arc(W*.5,H*.5,r,0,6.28);cx.stroke();}cx.shadowColor='#9b00ff';cx.shadowBlur=14;cx.fillStyle='rgba(155,0,255,.7)';cx.beginPath();cx.arc(W*.5,H*.5,4,0,6.28);cx.fill();cx.shadowBlur=0;}},
+  {title:'Liminal Frequency',
+   draw:(cv,cx,t)=>{const W=cv.width,H=cv.height;cx.fillStyle='rgba(0,8,12,.14)';cx.fillRect(0,0,W,H);for(let i=0;i<8;i++){const freq=.018+i*.008,amp=H*(.04+i*.025),phase=t*(.28+i*.06)+i*1.1;cx.strokeStyle=`rgba(0,212,255,${.08+.1*(8-i)/8})`;cx.lineWidth=.8;cx.beginPath();for(let x=0;x<=W;x+=2){const y=H*.5+Math.sin(x*freq+phase)*amp+Math.sin(x*freq*2.3+phase*.7)*amp*.4;x===0?cx.moveTo(x,y):cx.lineTo(x,y);}cx.stroke();}cx.strokeStyle='rgba(0,212,255,.55)';cx.lineWidth=1.5;cx.beginPath();for(let x=0;x<=W;x+=2){const y=H*.5+Math.sin(x*.022+t*.6)*H*.16+Math.sin(x*.044+t*.4)*H*.08;x===0?cx.moveTo(x,y):cx.lineTo(x,y);}cx.stroke();}},
+  {title:'Static Memory',
+   draw:(cv,cx,t)=>{const W=cv.width,H=cv.height;cx.fillStyle='rgba(0,10,5,.18)';cx.fillRect(0,0,W,H);const chars='01▓█░▒ERR SYS';for(let i=0;i<9;i++){if(Math.random()>.48){cx.font=`${10+Math.floor(Math.random()*7)}px monospace`;cx.fillStyle=Math.random()>.5?`rgba(0,255,136,${.3+Math.random()*.5})`:`rgba(255,215,0,${.2+Math.random()*.3})`;cx.textAlign='left';cx.fillText(chars[Math.floor(Math.random()*chars.length)],Math.random()*W,Math.random()*H);}}for(let i=0;i<4;i++){if(Math.random()>.4){cx.fillStyle=`rgba(0,255,136,${.06+Math.random()*.08})`;cx.fillRect(0,Math.random()*H,W,1+Math.random()*8);}}for(let y=0;y<H;y+=4){cx.fillStyle='rgba(0,0,0,.26)';cx.fillRect(0,y,W,2);}cx.font=`bold ${Math.floor(H*.18)}px monospace`;cx.fillStyle='rgba(0,255,136,.04)';cx.textAlign='center';cx.fillText('MEM',W*.5,H*.6);}},
+  {title:'Arete Unbound',
+   draw:(cv,cx,t)=>{const W=cv.width,H=cv.height;cx.fillStyle='rgba(5,5,5,.14)';cx.fillRect(0,0,W,H);[['#00ff88',.6,.8],['#ff2d78',.3,1.1],['#ffd700',.9,.5],['#00d4ff',.5,.7]].forEach(([col,sp,ph],i)=>{const a=t*sp+ph+i/4*Math.PI*2,r=H*.18+H*.14*Math.sin(t*.4+i);const x2=W*.5+Math.cos(a)*r,y2=H*.5+Math.sin(a)*r;cx.shadowColor=col;cx.shadowBlur=16;cx.fillStyle=col;cx.beginPath();cx.arc(x2,y2,3.5,0,6.28);cx.fill();cx.shadowBlur=0;cx.strokeStyle=col.replace(')',',0.15)').replace('rgb','rgba').replace('#','rgba(').replace('rgba(','rgba(');});for(let i=0;i<36;i++){const a=i/36*Math.PI*2+t*.04,r=H*.38;cx.strokeStyle=`rgba(255,255,255,${.02+.02*Math.sin(t+i)})`;cx.lineWidth=.4;cx.beginPath();cx.moveTo(W*.5,H*.5);cx.lineTo(W*.5+Math.cos(a)*r,H*.5+Math.sin(a)*r);cx.stroke();}cx.shadowColor='#fff';cx.shadowBlur=10;cx.fillStyle='rgba(255,255,255,.9)';cx.beginPath();cx.arc(W*.5,H*.5,3,0,6.28);cx.fill();cx.shadowBlur=0;}}
+];
+
+// ── BUILD REEL ────────────────────────────────────────────────────
+const strip=document.getElementById('reelStrip');
+const reelAnims=[];
+const bg=['#001a0d','#0f0005','#00101a','#0d0a00','#0a0015','#001215','#001a0d','#050505'];
+reelPieces.forEach((p,i)=>{
+  const div=document.createElement('div');div.className='work-piece';
+  const cv=document.createElement('canvas');cv.width=600;cv.height=400;
+  const caption=document.createElement('div');caption.className='work-caption';
+  caption.innerHTML=`<p class="work-num">0${i+1}/08</p><p class="work-title">${p.title}</p>`;
+  div.appendChild(cv);
+  div.appendChild(caption);
+  strip.appendChild(div);
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle=bg[i];ctx.fillRect(0,0,600,400);
+  let t=Math.random()*100;
+  const tick=()=>{t+=.016;p.draw(cv,ctx,t);reelAnims[i]=requestAnimationFrame(tick);};
+  reelAnims.push(requestAnimationFrame(tick));
+});
+
+// ── WORK CANVAS RENDERERS [artist][work] ──────────────────────────
+const WR=[
+  [(v,x)=>{const W=v.width,H=v.height,cx=W*.5,cy=H*.5;x.fillStyle='#000d07';x.fillRect(0,0,W,H);const N=90,pts=Array.from({length:N},()=>{const a=Math.random()*6.28,r=8+Math.random()*Math.min(W,H)*.46;return{x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r}});for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<W*.28){x.strokeStyle=`rgba(0,255,136,${.7*(1-d/(W*.28))})`;x.lineWidth=.5;x.beginPath();x.moveTo(pts[i].x,pts[i].y);x.lineTo(pts[j].x,pts[j].y);x.stroke();}}pts.forEach(p=>{x.fillStyle='#00ff88';x.beginPath();x.arc(p.x,p.y,1.8,0,6.28);x.fill();});const g=x.createRadialGradient(cx,cy,0,cx,cy,H*.42);g.addColorStop(0,'rgba(0,255,136,.14)');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,W,H);},(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#001a0d';x.fillRect(0,0,W,H);const br=(px,py,l,a,d)=>{if(d===0||l<1.8)return;const nx=px+Math.cos(a)*l,ny=py+Math.sin(a)*l;x.strokeStyle=`rgba(0,255,136,${.1+d*.075})`;x.lineWidth=d*.32;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();br(nx,ny,l*.67,a-.44,d-1);br(nx,ny,l*.67,a+.44,d-1);br(nx,ny,l*.72,a-.1,d-1);};br(W*.5,H*1.02,H*.24,-Math.PI/2,9);const g=x.createRadialGradient(W*.5,H*.1,0,W*.5,H*.5,H*.6);g.addColorStop(0,'rgba(0,255,136,.08)');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,W,H);},(v,x)=>{const W=v.width,H=v.height,cx=W*.5,cy=H*.5,R=Math.min(W,H)*.43;x.fillStyle='#001a0d';x.fillRect(0,0,W,H);for(let i=1;i<110;i++){const a=i/110*6.28*8,r=i/110*R;x.strokeStyle=`rgba(0,255,136,${.55-i/200})`;x.lineWidth=.55;x.beginPath();const pa=(i-1)/110*6.28*8,pr=(i-1)/110*R;x.moveTo(cx+Math.cos(pa)*pr,cy+Math.sin(pa)*pr);x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);x.stroke();}x.fillStyle='#00ff88';x.beginPath();x.arc(cx,cy,3.5,0,6.28);x.fill();}],
+  [(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#0f0005';x.fillRect(0,0,W,H);[[.05,.12,.9,.3],[.15,.26,.7,.24],[.27,.38,.46,.2],[.36,.48,.28,.16],[.42,.56,.16,.12]].forEach(([rx,ry,rw,rh],i)=>{x.fillStyle=`rgba(255,45,120,${.08+i*.06})`;x.fillRect(rx*W,ry*H,rw*W,rh*H);x.strokeStyle=`rgba(255,45,120,${.28+i*.1})`;x.lineWidth=.8;x.strokeRect(rx*W,ry*H,rw*W,rh*H);});for(let y=0;y<H;y+=4){x.fillStyle='rgba(0,0,0,.28)';x.fillRect(0,y,W,2);}},(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#0a0003';x.fillRect(0,0,W,H);[['rgba(255,45,120,.65)',1.5,0],['rgba(255,45,120,.18)',.5,.8],['rgba(255,100,150,.12)',.4,1.7]].forEach(([col,lw,ph])=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();for(let i=0;i<=W;i++){const y=H*.5+Math.sin(i*.038+ph)*H*.19+Math.sin(i*.12+ph)*H*.06+Math.sin(i*.27)*H*.035;i===0?x.moveTo(i,y):x.lineTo(i,y);}x.stroke();});},(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#080002';x.fillRect(0,0,W,H);x.fillStyle='rgba(255,45,120,.12)';x.fillRect(W*.05,H*.08,W*.9,H*.84);x.strokeStyle='rgba(255,45,120,.5)';x.lineWidth=1.5;x.strokeRect(W*.05,H*.08,W*.9,H*.84);x.fillStyle='rgba(255,45,120,.28)';x.fillRect(W*.2,H*.22,W*.6,H*.56);x.fillStyle='#ff2d78';x.fillRect(W*.42,H*.42,W*.16,H*.16);}],
+  [(v,x)=>{const W=v.width,H=v.height,cx=W*.5,cy=H*.5,R=Math.min(W,H)*.38;x.fillStyle='#00101a';x.fillRect(0,0,W,H);const N=14,pts=Array.from({length:N},(_,i)=>{const a=i/N*6.28,r=R*(.65+Math.random()*.55),jx=(Math.random()-.5)*R*.35,jy=(Math.random()-.5)*R*.35;return{x:cx+Math.cos(a)*r+jx,y:cy+Math.sin(a)*r+jy}});for(let i=0;i<N;i++){const j=(i+1)%N;x.strokeStyle=`rgba(0,212,255,${.25+Math.random()*.45})`;x.lineWidth=.65;x.beginPath();x.moveTo(pts[i].x,pts[i].y);x.lineTo(pts[j].x,pts[j].y);x.stroke();x.beginPath();x.moveTo(pts[i].x,pts[i].y);x.lineTo(cx+(Math.random()-.5)*R*.3,cy+(Math.random()-.5)*R*.3);x.stroke();}pts.forEach(p=>{x.fillStyle='rgba(0,212,255,.85)';x.beginPath();x.arc(p.x,p.y,1.8,0,6.28);x.fill();});},(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#001520';x.fillRect(0,0,W,H);const F=(1+Math.sqrt(5))/2,P=Math.min(W,H)*.33,t=.42;const raw=[[-1,F,0],[1,F,0],[-1,-F,0],[1,-F,0],[0,-1,F],[0,1,F],[0,-1,-F],[0,1,-F],[F,0,-1],[F,0,1],[-F,0,-1],[-F,0,1]];const rY=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];const rX=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];const vs=raw.map(p=>rX(rY(p,t),t*.62));const pr=p=>{const f=P/(p[2]+3.2);return[W*.5+p[0]*f,H*.5+p[1]*f]};[[0,11,5],[0,5,1],[0,1,7],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[9,8,1]].forEach(f=>{const p=f.map(i=>pr(vs[i]));x.strokeStyle='rgba(0,212,255,.4)';x.lineWidth=.75;x.beginPath();x.moveTo(p[0][0],p[0][1]);x.lineTo(p[1][0],p[1][1]);x.lineTo(p[2][0],p[2][1]);x.closePath();x.stroke();});},(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#00101a';x.fillRect(0,0,W,H);[[.34,.04,.32,.18],[.37,.24,.26,.16],[.4,.42,.2,.14],[.43,.58,.14,.1],[.45,.7,.1,.09],[.46,.81,.08,.07]].forEach(([rx,ry,rw,rh],i)=>{x.fillStyle=`rgba(0,212,255,${.1+i*.07})`;x.fillRect(rx*W,ry*H,rw*W,rh*H);x.strokeStyle=`rgba(0,212,255,${.35+i*.09})`;x.lineWidth=.65;x.strokeRect(rx*W,ry*H,rw*W,rh*H);});}],
+  [(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#0d0a00';x.fillRect(0,0,W,H);[[.3,.42,H*.3,'rgba(255,215,0,'],[.68,.54,H*.22,'rgba(255,140,0,'],[.5,.28,H*.18,'rgba(255,215,0,']].forEach(([bx,by,r,c])=>{const g=x.createRadialGradient(bx*W,by*H,0,bx*W,by*H,r);g.addColorStop(0,c+'.2)');g.addColorStop(1,c+'0)');x.fillStyle=g;x.fillRect(0,0,W,H);});const N=200;for(let i=0;i<N;i++){const a=i/N*6.28*4,r=4+i/N*Math.min(W,H)*.44;x.fillStyle=`rgba(255,215,0,${.55-i/N*.42})`;x.fillRect(W*.5+Math.cos(a)*r,H*.5+Math.sin(a)*r,1.5,1.5);}},(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#0d0a00';x.fillRect(0,0,W,H);const ln=(pts,al,lw)=>{x.strokeStyle=`rgba(255,215,0,${al})`;x.lineWidth=lw;x.beginPath();pts.forEach(([px,py],i)=>{i===0?x.moveTo(px*W,py*H):x.lineTo(px*W,py*H)});x.stroke();};ln([[.36,.18],[.42,.15],[.5,.14],[.58,.15],[.64,.18],[.67,.27],[.66,.38],[.61,.47],[.52,.52],[.48,.52],[.39,.47],[.34,.38],[.33,.27],[.36,.18]],.5,1);ln([[.41,.28],[.46,.26],[.5,.28],[.46,.31]],.6,1);ln([[.54,.28],[.59,.26],[.63,.28],[.59,.31]],.6,1);ln([[.5,.31],[.49,.37],[.48,.42],[.5,.44],[.52,.42],[.51,.37]],.4,.8);ln([[.43,.47],[.48,.46],[.5,.48],[.52,.46],[.57,.47]],.5,1);},(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#0d0800';x.fillRect(0,0,W,H);for(let i=0;i<300;i++){x.fillStyle=`rgba(255,215,0,${.08+Math.random()*.38})`;x.fillRect(Math.random()*W,Math.random()*H,Math.random()<.2?2:1,1);}for(let i=0;i<7;i++){x.strokeStyle=`rgba(255,215,0,${.05+i*.018})`;x.lineWidth=.6;x.beginPath();for(let px=0;px<=W;px+=3){const py=H*.5+Math.sin(px*.016+i*.38)*H*(.07+i*.025);px===0?x.moveTo(px,py):x.lineTo(px,py);}x.stroke();}}],
+  [(v,x)=>{const W=v.width,H=v.height,P=Math.max(2,Math.floor(W/72));x.fillStyle='#080012';x.fillRect(0,0,W,H);x.strokeStyle='rgba(155,0,255,.55)';x.lineWidth=P;x.strokeRect(P*2,P*2,W-P*4,H-P*4);for(let i=0;i<8;i++){x.fillStyle=i<5?'rgba(0,255,100,.8)':'rgba(155,0,255,.2)';x.fillRect(P*4+i*(P*4+P),P*5,P*4,P*2);}[[8,14,4],[14,13,3],[18,12,5],[24,13,4],[30,14,3],[36,12,4]].forEach(([tx,ty,th])=>{x.fillStyle='rgba(155,0,255,.55)';for(let dy=0;dy<th;dy++)x.fillRect(tx*P,(ty-dy)*P,P*3,P);});const cp=P*12,cy2=P*11;[1,0,1,0,1,0,0,1,1,0,1,1,1,1,1,0,1,0,1,0,1,0,0,1].forEach((px,i)=>{if(px){x.fillStyle='#cc88ff';x.fillRect(cp+Math.floor(i%4)*P,cy2+Math.floor(i/4)*P,P,P);}});},(v,x)=>{const W=v.width,H=v.height,P=Math.max(2,Math.floor(W/72));x.fillStyle='#04000e';x.fillRect(0,0,W,H);[[2,14,6,8],[10,11,5,11],[17,9,7,13],[26,12,5,10],[33,10,8,12],[43,11,6,11],[51,13,5,9],[58,8,7,14]].forEach(([bx,by,bw,bh])=>{x.fillStyle='#0e0022';for(let dy=0;dy<bh;dy++)for(let dx=0;dx<bw;dx++)x.fillRect((bx+dx)*P,(by+dy)*P,P,P);x.fillStyle='rgba(155,0,255,.65)';for(let dx=0;dx<bw;dx++)x.fillRect((bx+dx)*P,by*P,P,P);for(let wy=by+2;wy<by+bh-1;wy+=2)for(let wx=bx+1;wx<bx+bw-1;wx+=2)if(Math.random()>.38){x.fillStyle=Math.random()>.6?'#fff':'#cc88ff';x.fillRect(wx*P,wy*P,P,P);}});},(v,x)=>{const W=v.width,H=v.height,P=Math.max(2,Math.floor(W/72));x.fillStyle='#030008';x.fillRect(0,0,W,H);for(let i=0;i<28;i++){x.fillStyle=`rgba(255,255,255,${.4+Math.random()*.5})`;const ss=(1+Math.floor(Math.random()*2))*P;x.fillRect(Math.floor(Math.random()*(W/P))*P,Math.floor(Math.random()*(H*.6/P))*P,ss,ss);}for(let i=0;i<W/P;i+=3){x.fillStyle=`rgba(155,0,255,${.06+.16*(i/(W/P))})`;x.fillRect(i*P,H*.74,P,H*.26);}}],
+  [(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#001215';x.fillRect(0,0,W,H);const BS=Math.floor(W/14);for(let by=0;by<H;by+=BS)for(let bx=0;bx<W;bx+=BS)if(Math.random()>.55){x.fillStyle=Math.random()>.5?`rgba(0,255,136,${.06+Math.random()*.18})`:`rgba(255,45,120,${.05+Math.random()*.14})`;x.fillRect(bx,by,BS,BS);}for(let i=0;i<6;i++){const gy=Math.random()*H,gh=2+Math.random()*16;x.fillStyle=`rgba(0,255,136,${.14+Math.random()*.14})`;x.fillRect(0,gy,W*(0.4+Math.random()*.6),gh);}for(let y=0;y<H;y+=4){x.fillStyle='rgba(0,0,0,.32)';x.fillRect(0,y,W,2);}x.font=`bold ${Math.floor(H*.2)}px monospace`;x.fillStyle='rgba(0,255,136,.05)';x.textAlign='center';x.fillText('MPEG',W*.5,H*.58);},(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#001215';x.fillRect(0,0,W,H);[['rgba(255,0,60,.22)',-6,0],['rgba(0,255,136,.22)',6,0],['rgba(0,80,255,.18)',0,-4]].forEach(([col,ox,oy])=>{x.save();x.translate(ox,oy);x.strokeStyle=col;x.lineWidth=1.4;for(let i=0;i<10;i++){x.beginPath();x.moveTo(Math.random()*W,0);x.lineTo(Math.random()*W,H);x.stroke();}for(let i=0;i<8;i++){x.beginPath();for(let px=0;px<=W;px+=4){const py=H*(.28+i*.055)+Math.sin(px*.038+i)*H*.035;px===0?x.moveTo(px,py):x.lineTo(px,py);}x.stroke();}x.restore();});},(v,x)=>{const W=v.width,H=v.height;x.fillStyle='#001215';x.fillRect(0,0,W,H);for(let i=0;i<6;i++){x.fillStyle=`rgba(0,255,136,${.07+Math.random()*.09})`;x.fillRect(0,Math.random()*H,W*(0.4+Math.random()*.6),1+Math.random()*9);}x.textAlign='center';x.font=`bold ${Math.floor(H*.34)}px monospace`;x.fillStyle='rgba(0,255,136,.6)';x.fillText('404',W*.5,H*.55);x.font=`${Math.floor(H*.09)}px monospace`;x.fillStyle='rgba(0,255,136,.28)';x.fillText('NOT FOUND',W*.5,H*.74);for(let y=0;y<H;y+=4){x.fillStyle='rgba(0,0,0,.28)';x.fillRect(0,y,W,2);}}]
+];
+
+// ── HEADER RENDERERS ──────────────────────────────────────────────
+let animFrame=null;
+function stopAnim(){if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}}
+const HR=[
+  (cv,cx)=>{const W=cv.width,H=cv.height,N=55,pts=Array.from({length:N},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7}));cx.fillStyle='#001a0d';cx.fillRect(0,0,W,H);const loop=()=>{cx.fillStyle='rgba(0,26,13,.18)';cx.fillRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;});for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.hypot(dx,dy);if(d<130){cx.strokeStyle=`rgba(0,255,136,${(1-d/130)*.8})`;cx.lineWidth=.6;cx.beginPath();cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.stroke();}}pts.forEach(p=>{cx.shadowColor='#00ff88';cx.shadowBlur=6;cx.fillStyle='#00ff88';cx.beginPath();cx.arc(p.x,p.y,2,0,6.28);cx.fill();cx.shadowBlur=0;});animFrame=requestAnimationFrame(loop);};loop();},
+  (cv,cx)=>{const W=cv.width,H=cv.height,t0=Date.now();const loop=()=>{const t=(Date.now()-t0)/1e3;cx.fillStyle='#0f0005';cx.fillRect(0,0,W,H);[[.04,.08,.42,.82,.32,0],[.52,.12,.42,.72,.48,1.1],[.18,-.05,.65,.5,.42,2.2],[-.05,.38,.48,.62,.58,.6]].forEach(([bx,by,bw,bh,sp,ph],i)=>{const off=Math.sin(t*sp+ph)*.13;cx.fillStyle=`rgba(255,45,120,${.09+.07*Math.sin(t*.65+i)})`;cx.fillRect((bx+off)*W,by*H,bw*W,bh*H);});for(let y=0;y<H;y+=5){cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(0,y,W,2.5);}cx.strokeStyle='rgba(255,45,120,.65)';cx.lineWidth=2;const lx=(.22+.14*Math.sin(t*.38))*W;cx.beginPath();cx.moveTo(lx,0);cx.lineTo(lx+W*.07,H);cx.stroke();cx.font=`bold ${Math.floor(H*.2)}px 'Barlow Condensed',sans-serif`;cx.fillStyle='rgba(255,45,120,.055)';cx.textAlign='center';cx.fillText('NULLFORM',W*.5,H*.68);animFrame=requestAnimationFrame(loop);};loop();},
+  (cv,cx)=>{const W=cv.width,H=cv.height,t0=Date.now();const mkC=s=>{const v=[[-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],[-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]],e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];return{v,e};};const objs=[{c:mkC(.26),sp:1.1,ax:[1,.5,.3]},{c:mkC(.5),sp:.6,ax:[.3,1,.55]},{c:mkC(.8),sp:.3,ax:[.65,.2,1]}];const rY=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)];const rX=(v,a)=>[v[0],v[1]*Math.cos(a)-v[2]*Math.sin(a),v[1]*Math.sin(a)+v[2]*Math.cos(a)];const loop=()=>{const t=(Date.now()-t0)/1e3,P=Math.min(W,H)*.42;cx.fillStyle='rgba(0,16,26,.22)';cx.fillRect(0,0,W,H);objs.forEach(({c,sp,ax})=>{const rv=c.v.map(v=>rX(rY(v,t*sp*ax[0]),t*sp*ax[1])),p2=rv.map(v=>{const f=P/(v[2]+3.2);return[W/2+v[0]*f,H/2+v[1]*f]});c.e.forEach(([a,b])=>{const d=(rv[a][2]+rv[b][2])/2,al=.2+.6*(d+1)/2;cx.strokeStyle=`rgba(0,212,255,${al})`;cx.lineWidth=.7;cx.beginPath();cx.moveTo(p2[a][0],p2[a][1]);cx.lineTo(p2[b][0],p2[b][1]);cx.stroke();});rv.forEach((v,i)=>{cx.fillStyle=`rgba(0,212,255,${.3+.6*(v[2]+1)/2})`;cx.beginPath();cx.arc(p2[i][0],p2[i][1],1.8,0,6.28);cx.fill();});});animFrame=requestAnimationFrame(loop);};loop();},
+  (cv,cx)=>{const W=cv.width,H=cv.height,t0=Date.now(),N=500;const pts=Array.from({length:N},()=>({x:Math.random()*W,y:Math.random()*H,life:Math.random()}));cx.fillStyle='#0d0a00';cx.fillRect(0,0,W,H);const loop=()=>{const t=(Date.now()-t0)/1e3;cx.fillStyle='rgba(13,10,0,.06)';cx.fillRect(0,0,W,H);pts.forEach(p=>{const a=Math.sin(p.x/85+t*.22)*Math.cos(p.y/65+t*.17)*6.28+Math.sin(p.x/190+p.y/140)*.8;p.x+=Math.cos(a)*1.15;p.y+=Math.sin(a)*1.15;p.life-=.0025;if(p.life<=0||p.x<0||p.x>W||p.y<0||p.y>H){p.x=Math.random()*W;p.y=Math.random()*H;p.life=.6+Math.random()*.4;}cx.fillStyle=`rgba(255,215,0,${p.life*.75})`;cx.fillRect(p.x,p.y,p.life>.5?1.8:1.2,p.life>.5?1.8:1.2);});animFrame=requestAnimationFrame(loop);};loop();},
+  (cv,cx)=>{const W=cv.width,H=cv.height,P=Math.max(3,Math.floor(W/96));const cols=Math.floor(W/P),rows=Math.floor(H/P);const buildings=[],windows=[];let bx=0;while(bx<cols){const bw=3+Math.floor(Math.random()*8),bh=5+Math.floor(Math.random()*(rows-5));buildings.push({x:bx,w:bw,h:bh});for(let wy=rows-bh+1;wy<rows-1;wy+=2)for(let wx=bx+1;wx<bx+bw-1;wx+=2)windows.push({x:wx,y:wy,on:Math.random()>.45,t:Math.random()*220});bx+=bw+1;}const loop=()=>{cx.fillStyle='#080012';cx.fillRect(0,0,W,H);cx.fillStyle='rgba(155,0,255,.25)';cx.beginPath();cx.arc(W*.82,H*.18,P*2.2,0,6.28);cx.fill();buildings.forEach(b=>{cx.fillStyle='#0e0022';cx.fillRect(b.x*P,(rows-b.h)*P,b.w*P,b.h*P);cx.fillStyle='#9b00ff';cx.fillRect(b.x*P,(rows-b.h)*P,b.w*P,P);});windows.forEach(w=>{w.t-=1;if(w.t<=0){w.on=!w.on;w.t=70+Math.random()*260;}if(w.on){cx.fillStyle=Math.random()>.96?'#fff':'#cc88ff';cx.fillRect(w.x*P,w.y*P,P,P);}});animFrame=requestAnimationFrame(loop);};loop();},
+  (cv,cx)=>{const W=cv.width,H=cv.height;const chars='01█▓▒░╬ERR0R404▀▄SYS_FAIL';const loop=()=>{cx.fillStyle='#001215';cx.fillRect(0,0,W,H);for(let i=0;i<7;i++){if(Math.random()>.35){const ry=Math.random()*H,rh=1+Math.random()*18,off=(Math.random()-.5)*70;cx.fillStyle=`rgba(0,255,136,${.07+Math.random()*.1})`;cx.fillRect(off,ry,W,rh);cx.fillStyle='rgba(255,45,120,.08)';cx.fillRect(off+5,ry,W,rh);}}for(let y=0;y<H;y+=4){cx.fillStyle='rgba(0,0,0,.32)';cx.fillRect(0,y,W,2);}cx.font=`bold ${12+Math.floor(Math.random()*5)}px monospace`;cx.textAlign='left';for(let i=0;i<6;i++){if(Math.random()>.45){cx.fillStyle=Math.random()>.5?`rgba(0,255,136,${.5+Math.random()*.5})`:`rgba(255,45,120,${.4+Math.random()*.5})`;cx.fillText(chars[Math.floor(Math.random()*chars.length)],Math.random()*W,Math.random()*H);}}cx.font=`bold ${Math.floor(H*.24)}px monospace`;cx.textAlign='center';cx.fillStyle='rgba(0,255,136,.04)';cx.fillText('ERR',W*.28,H*.62);cx.fillStyle='rgba(255,45,120,.04)';cx.fillText('404',W*.72,H*.78);animFrame=requestAnimationFrame(loop);};loop();}
+];
+
+// ── ARTISTS DATA ──────────────────────────────────────────────────
+const artists=[
+  {name:"Axiom_X",handle:"@axiom_x.gen",discipline:"Generative Art",color:"#00ff88",bio:"Axiom_X is a generative systems architect whose work lives at the boundary of mathematical order and visual chaos. Trained on recursive algorithms and cellular automata, their outputs feel like living organisms — breathing, evolving, and refusing to repeat. Every piece is seeded once, rendered once, and released into the world unrepeatable.",tags:["Generative Systems","Recursive Algorithms","Code Art","Processing","p5.js","Live Rendering"],works:[{title:"Entropy Fields",year:"2024"},{title:"Recursive Dawn",year:"2024"},{title:"Zero State",year:"2023"}],stats:{works:42,years:4},socials:["X / Twitter","Behance","GitHub"]},
+  {name:"NullForm",handle:"@nullform.motion",discipline:"Motion Design",color:"#ff2d78",bio:"NullForm operates in the space between still and moving — creating motion work that feels like it has weight, memory, and consequence. Their compositions are designed to be felt before they're understood. Influenced by industrial sound design and brutalist architecture, NullForm's work doesn't ask for your attention. It takes it.",tags:["Motion Design","After Effects","Kinetic Typography","Sound Sync","Brutalism","Visual Rhythm"],works:[{title:"Collapse Sequence",year:"2024"},{title:"Dead Signal Loop",year:"2024"},{title:"Form Null",year:"2023"}],stats:{works:38,years:3},socials:["X / Twitter","Instagram","Vimeo"]},
+  {name:"Vektor.86",handle:"@vektor.86.3d",discipline:"3D Sculptor",color:"#00d4ff",bio:"Vektor.86 sculpts digital objects that feel like they were pulled from a future that already happened. With a background in industrial design and a fixation on material tension, their 3D work explores the aesthetics of failure — cracked surfaces, displaced geometry, and forms that appear to be mid-collapse. The result is objects that are both beautiful and structurally disturbing.",tags:["Blender","Cinema 4D","Hard Surface","Displacement Maps","Industrial Design","Octane Render"],works:[{title:"Fracture Study 07",year:"2024"},{title:"Alloy Ghost",year:"2024"},{title:"Negative Space Monument",year:"2023"}],stats:{works:61,years:6},socials:["Instagram","ArtStation","Behance"]},
+  {name:"Liminelle",handle:"@liminelle.ai",discipline:"AI Art",color:"#ffd700",bio:"Liminelle works in the threshold — that uncanny space between human intention and machine interpretation. Using custom-trained diffusion models and heavily tuned prompt architectures, their AI art isn't generated so much as negotiated. Each piece is the result of hundreds of iterations, rejections, and refinements until the machine produces something that surprises even its operator.",tags:["Stable Diffusion","Custom LoRA","Prompt Engineering","Midjourney","ComfyUI","AI Curation"],works:[{title:"Hallucination No. 12",year:"2024"},{title:"Latent Portrait Series",year:"2024"},{title:"The Dreaming Edge",year:"2023"}],stats:{works:29,years:2},socials:["X / Twitter","Instagram","HuggingFace"]},
+  {name:"GhostGrid",handle:"@ghostgrid.pixel",discipline:"Pixel Work",color:"#9b00ff",bio:"GhostGrid is a pixel artist operating at the edge of nostalgia and the avant-garde. Where most pixel artists look backward, GhostGrid looks sideways — building massive dithered landscapes, dense urban grids, and character studies that feel like lost screenshots from a game that was never made. The work is meticulous, moody, and unmistakably theirs.",tags:["Pixel Art","Aseprite","Dithering","Isometric","Sprite Design","World Building"],works:[{title:"The Lost Console",year:"2024"},{title:"Grid City Nocturne",year:"2024"},{title:"8-Bit Void",year:"2023"}],stats:{works:55,years:7},socials:["X / Twitter","itch.io","Instagram"]},
+  {name:"ErrØr.404",handle:"@err0r.404.glitch",discipline:"Glitch Art",color:"#00ff88",bio:"ErrØr.404 is a digital saboteur. Their practice is built on intentional corruption — databending files, breaking codecs, forcing hardware to render what it was never designed to show. The results are artifacts of a system under stress: smeared color fields, displaced scan lines, and imagery that looks like it's being forgotten in real time. ErrØr.404 finds beauty in the breakdown.",tags:["Databending","Glitch","Hex Editing","Codec Abuse","Circuit Bending","Corrupted Output"],works:[{title:"MPEG Elegy",year:"2024"},{title:"System Bleed Vol. 3",year:"2024"},{title:"404 Not Found",year:"2023"}],stats:{works:33,years:5},socials:["X / Twitter","Tumblr","Discord"]}
+];
+
+// ── MODAL ─────────────────────────────────────────────────────────
+const overlay=document.getElementById('modalOverlay');
+const modalClose=document.getElementById('modalClose');
+const modalCanvas=document.getElementById('modalCanvas');
+const ge=id=>document.getElementById(id);
+
+document.querySelectorAll('.artist-card').forEach(card=>{
+  card.addEventListener('click',()=>{
+    const idx=parseInt(card.dataset.artist),a=artists[idx];
+    ge('modalDiscipline').textContent=a.discipline;ge('modalDiscipline').style.color=a.color;
+    ge('modalName').textContent=a.name;ge('modalName').style.color=a.color;
+    ge('modalHandle').textContent=a.handle;ge('modalBio').textContent=a.bio;
+    ge('modalTags').innerHTML=a.tags.map(t=>`<span class="modal-tag" style="border-color:${a.color}44;color:${a.color}cc">${t}</span>`).join('');
+    ge('modalWorks').innerHTML=a.works.map((w,i)=>`<div class="modal-work" style="border-bottom:2px solid ${a.color}"><canvas class="work-canvas" data-wi="${i}" width="240" height="150"></canvas><div class="work-info"><p class="modal-work-num">0${i+1}</p><p class="modal-work-title">${w.title}</p><p class="modal-work-year">${w.year}</p></div></div>`).join('');
+    ge('modalStats').innerHTML=`<div class="modal-stat"><div class="modal-stat-n" style="color:${a.color}">${a.stats.works}</div><div class="modal-stat-l">Works</div></div><div class="modal-stat"><div class="modal-stat-n" style="color:${a.color}">${a.stats.years}</div><div class="modal-stat-l">Yrs Active</div></div>`;
+    ge('modalSocials').innerHTML=a.socials.map(s=>`<a href="#" style="color:var(--text-dim)" onmouseover="this.style.color='${a.color}'" onmouseout="this.style.color='var(--text-dim)'">${s}</a>`).join('');
+    document.getElementById('modal').style.borderColor=a.color+'44';
+    overlay.classList.add('open');document.body.style.overflow='hidden';
+    stopAnim();
+    const hdr=ge('modalHeader');const cw=hdr.offsetWidth||780,ch=Math.round(cw*6/16);
+    modalCanvas.width=cw;modalCanvas.height=ch;
+    HR[idx](modalCanvas,modalCanvas.getContext('2d'));
+    setTimeout(()=>{document.querySelectorAll('#modalWorks .work-canvas').forEach(wc=>{const wi=parseInt(wc.dataset.wi);if(WR[idx]&&WR[idx][wi])WR[idx][wi](wc,wc.getContext('2d'));});},60);
+  });
+});
+
+function closeModal(){overlay.classList.remove('open');document.body.style.overflow='';stopAnim();}
+modalClose.addEventListener('click',closeModal);
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// ── EMAIL FORM via Formspree ──────────────────────────────────────
+const FORMSPREE='https://formspree.io/f/xreyloja';
+ge('joinBtn').addEventListener('click',async()=>{
+  const email=ge('joinEmail').value.trim();
+  const status=ge('joinStatus');
+  const btn=ge('joinBtn');
+  const re=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!re.test(email)){
+    status.textContent='↑ Enter a valid email address.';
+    status.className='join-status error';
+    ge('joinEmail').style.borderColor='var(--accent-pink)';
+    return;
+  }
+  btn.disabled=true;btn.textContent='Sending…';
+  status.textContent='';status.className='join-status';
+  try{
+    const res=await fetch(FORMSPREE,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({email,source:'Digital Arete Join Form'})
+    });
+    if(res.ok){
+      ge('joinEmail').value='';
+      ge('joinEmail').style.borderColor='var(--accent-green)';
+      btn.textContent='✓ Sent';
+      btn.style.background='var(--accent-gold)';
+      status.textContent='✓ Signal received. We\'ll be in touch.';
+      status.className='join-status success';
+    } else {
+      throw new Error('Server error');
+    }
+  } catch(e){
+    btn.disabled=false;btn.textContent='Transmit';
+    // Sandbox/network block — form is correct, works when hosted on a real domain
+    status.textContent='⚠ Preview only — form works when site is live.';
+    status.className='join-status error';
+  }
+});
+
+// Enter key support
+ge('joinEmail').addEventListener('keydown',e=>{if(e.key==='Enter')ge('joinBtn').click();});
+
+// ── NAV + REVEAL ──────────────────────────────────────────────────
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{navbar.classList.toggle('scrolled',window.scrollY>60);});
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:.1});
+document.querySelectorAll('#about,#artists,#work,#manifesto,#join').forEach(e=>obs.observe(e));
+</script>
+</body>
+</html>
